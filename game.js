@@ -88,13 +88,13 @@ function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if($('g
 canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mouse.x=cameraX+(e.clientX-r.left)/cameraZoom;mouse.y=cameraY+(e.clientY-r.top)/cameraZoom});
 $('play').onclick=()=>start(false);$('arenaPlay').onclick=()=>start(true);$('restart').onclick=()=>start(arenaMode);$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'};$('exit').onclick=()=>{active=false;dead=false;$('deathScreen').style.display='none';$('gameview').style.display='none';$('menu').style.display='flex'};$('freeRevive').onclick=revive;$('returnMenu').onclick=()=>{$('deathScreen').style.display='none';dead=false;active=false;$('gameview').style.display='none';$('menu').style.display='flex'};$('adRevive').onclick=()=>{$('adNote').textContent='Rewarded ads are not configured yet. Connect an ad provider to enable this.'};
 
-// Original lightweight menu theme. Browsers start audio after the first user gesture.
-let musicOn=true,musicCtx=null,musicTimer=null,musicStep=0;
-const musicNotes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,587.33,440,349.23,261.63,329.63,392,493.88];
-function startMenuMusic(){if(!musicOn||$('menu').style.display==='none'||musicTimer)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;musicCtx=musicCtx||new AC();musicCtx.resume();musicTimer=setInterval(()=>{if(!musicOn||$('menu').style.display==='none'){stopMenuMusic();return}const now=musicCtx.currentTime,osc=musicCtx.createOscillator(),gain=musicCtx.createGain();osc.type='sine';osc.frequency.value=musicNotes[musicStep++%musicNotes.length];gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.035);gain.gain.exponentialRampToValueAtTime(.0001,now+.34);osc.connect(gain);gain.connect(musicCtx.destination);osc.start(now);osc.stop(now+.36)},260)}
-function stopMenuMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+// Play the menu music file uploaded to this repository.
+const menuTrack=new Audio('https://raw.githubusercontent.com/zacharyceiley-jpg/deluxe-slither/main/snakelobbymusic%3Amenutrack.mp3');
+menuTrack.loop=true;menuTrack.preload='auto';menuTrack.volume=.42;
+let musicOn=true;
+function startMenuMusic(){if(!musicOn||$('menu').style.display==='none')return;const attempt=menuTrack.play();if(attempt&&attempt.catch)attempt.catch(()=>{});}
+function stopMenuMusic(){menuTrack.pause();menuTrack.currentTime=0;}
 $('musicToggle').onclick=()=>{musicOn=!musicOn;$('musicToggle').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';if(musicOn)startMenuMusic();else stopMenuMusic()};document.addEventListener('pointerdown',()=>{if($('menu').style.display!=='none')startMenuMusic()},{once:true});$('play').addEventListener('click',stopMenuMusic);$('arenaPlay').addEventListener('click',stopMenuMusic);$('exit').addEventListener('click',()=>setTimeout(startMenuMusic,100));$('returnMenu').addEventListener('click',()=>setTimeout(startMenuMusic,100));$('restart').addEventListener('click',stopMenuMusic);
-
 function line(t){$('log').textContent+='\n'+t;$('log').scrollTop=$('log').scrollHeight}
 addEventListener('keydown',e=>{if(e.key==='~'||e.key==='Backquote'){e.preventDefault();$('console').style.display=$('console').style.display==='block'?'none':'block';if($('console').style.display==='block')$('cmd').focus()}if(e.key==='Escape'){$('console').style.display='none';$('inventory').style.display='none'}});
 const adminOnly=new Set(['spawnbot','removebots','clearorbs','setcoins','bots','announce']);
