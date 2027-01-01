@@ -4,6 +4,7 @@ const client=window.supabase.createClient(window.SUD_CONFIG.supabaseUrl,window.S
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 let currentUser=null,session=null;
+function hasAdminRole(user,profile){const values=[user?.app_metadata?.role,user?.app_metadata?.roles,profile?.role,profile?.roles,profile?.account_role,profile?.user_role].flat().filter(Boolean).map(v=>String(v).toLowerCase().replace(/[ _-]/g,''));return values.includes('admin')||values.includes('administrator')}
 function message(text,good=false){const el=$('authMessage');el.textContent=text;el.style.color=good?'#21875d':''}
 function openAuth(){
   $('authOverlay').style.display='grid';
@@ -17,14 +18,16 @@ function openAuth(){
 function closeAuth(){$('authOverlay').style.display='none';message('')}
 async function refreshUser(nextSession){
   session=nextSession||null;
-  if(!session?.user){currentUser=null;$('accountButton').textContent='SIGN IN';window.deluxeSlitherAuth={client,getUser:()=>null,getSession:()=>null};return}
+  if(!session?.user){currentUser=null;$('accountButton').textContent='SIGN IN';$('adminEntry').style.display='none';window.deluxeSlitherAuth={client,getUser:()=>null,getSession:()=>null,isAdmin:()=>false};return}
   const user=session.user;
   let username=user.email||'Deluxe member';
-  const {data}=await client.from('profiles').select('username').eq('id',user.id).maybeSingle();
-  if(data?.username)username=data.username;
-  currentUser={id:user.id,email:user.email||'',username};
+  const {data:profile}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(profile?.username)username=profile.username;
+  const isAdmin=hasAdminRole(user,profile);
+  currentUser={id:user.id,email:user.email||'',username,isAdmin};
   $('accountButton').textContent=username.toUpperCase();
-  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session};
+  $('adminEntry').style.display=isAdmin?'inline-flex':'none';
+  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin};
 }
 $('accountButton').addEventListener('click',openAuth);
 $('authClose').addEventListener('click',closeAuth);
