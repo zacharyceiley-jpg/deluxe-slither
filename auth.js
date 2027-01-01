@@ -18,7 +18,7 @@ function openAuth(){
 function closeAuth(){$('authOverlay').style.display='none';message('')}
 async function refreshUser(nextSession){
   session=nextSession||null;
-  if(!session?.user){currentUser=null;$('accountButton').textContent='SIGN IN';$('adminEntry').style.display='none';window.deluxeSlitherAuth={client,getUser:()=>null,getSession:()=>null,isAdmin:()=>false};return}
+  if(!session?.user){currentUser=null;$('accountButton').textContent='SIGN IN';window.deluxeSlitherAuth={client,getUser:()=>null,getSession:()=>null,isAdmin:()=>false};return}
   const user=session.user;
   let username=user.email||'Deluxe member';
   const {data:profile}=await client.from('profiles').select('*').eq('id',user.id).maybeSingle();
@@ -26,7 +26,7 @@ async function refreshUser(nextSession){
   const isAdmin=hasAdminRole(user,profile);
   currentUser={id:user.id,email:user.email||'',username,isAdmin};
   $('accountButton').textContent=username.toUpperCase();
-  $('adminEntry').style.display=isAdmin?'inline-flex':'none';
+  
   window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin};
 }
 $('accountButton').addEventListener('click',openAuth);
