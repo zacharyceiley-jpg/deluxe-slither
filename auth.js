@@ -48,7 +48,7 @@ $('authSignOut').addEventListener('click',async()=>{
   if(error){message(error.message);return}
   await refreshUser(null);openAuth();message('Signed out.');
 });
-client.auth.onAuthStateChange((_event,nextSession)=>{refreshUser(nextSession)});
+client.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>refreshUser(nextSession),0)});
 client.auth.getSession().then(({data})=>refreshUser(data.session));
 window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session};
 })();
