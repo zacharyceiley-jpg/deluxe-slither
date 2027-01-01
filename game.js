@@ -1,0 +1,94 @@
+
+(()=>{
+const $=id=>document.getElementById(id),palette=[['Ocean','#35b9dc'],['Berry','#bb70e8'],['Sunset','#ff925e'],['Lime','#75c94d'],['Gold','#e8b83e'],['Ruby','#ed5c78'],['Midnight','#5365a8'],['Mint','#4bc7a0']];
+let selected=localStorage.getItem('ds_skin')||palette[0][0],pending=selected,coins=Number(localStorage.getItem('ds_coins')||0);
+$('menuCoins').textContent=coins;
+function renderSkins(){ $('skinGrid').innerHTML=palette.map(([name,color])=>'<button class="skin '+(name===pending?'selected':'')+'" data-skin="'+name+'"><div class="skin-sample"><div class="sample-snake" style="background:'+color+'"></div></div>'+name+'<small>'+ (name===selected?'EQUIPPED':'AVAILABLE') +'</small></button>').join('');$('skinGrid').querySelectorAll('.skin').forEach(b=>b.onclick=()=>{pending=b.dataset.skin;renderSkins()})}
+renderSkins();
+$('openInventory').onclick=()=>{$('inventory').style.display='grid';pending=selected;renderSkins()};
+$('closeInventory').onclick=()=>$('inventory').style.display='none';
+$('equip').onclick=()=>{selected=pending;localStorage.setItem('ds_skin',selected);$('inventory').style.display='none'};
+const preview=$('preview'),pctx=preview.getContext('2d');let pw=0,ph=0,previewSnakes=[];
+function sizePreview(){let r=preview.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);pw=r.width;ph=r.height;preview.width=pw*d;preview.height=ph*d;pctx.setTransform(d,0,0,d,0,0);previewSnakes=Array.from({length:7},(_,i)=>({x:pw*(.18+(i%4)*.2),y:ph*(.25+Math.floor(i/4)*.42),a:Math.random()*6.28,c:palette[(i+1)%palette.length][1],phase:Math.random()*6}))}
+new ResizeObserver(sizePreview).observe(preview);sizePreview();
+function previewLoop(t){pctx.clearRect(0,0,pw,ph);previewSnakes.forEach((s,i)=>{s.a+=.004*(i%2?1:-1);let x=s.x+Math.sin(t*.00045+s.phase)*24,y=s.y+Math.cos(t*.0005+s.phase)*16;pctx.save();pctx.lineCap='round';pctx.lineJoin='round';pctx.strokeStyle=s.c;pctx.lineWidth=15;pctx.shadowColor=s.c;pctx.shadowBlur=12;pctx.beginPath();for(let j=0;j<7;j++){let xx=x-Math.cos(s.a)*j*14+Math.sin(j*.55+s.phase)*8,yy=y-Math.sin(s.a)*j*14+Math.cos(j*.55+s.phase)*8;j?pctx.lineTo(xx,yy):pctx.moveTo(xx,yy)}pctx.stroke();pctx.fillStyle=s.c;pctx.beginPath();pctx.arc(x,y,9,0,7);pctx.fill();pctx.fillStyle='white';pctx.beginPath();pctx.arc(x+3,y-3,2.3,0,7);pctx.fill();pctx.restore()});requestAnimationFrame(previewLoop)}requestAnimationFrame(previewLoop);
+// A lightweight local prototype match. The menu preview is animated independently.
+const canvas=$('game'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1,active=false,paused=false,last=0,arenaMode=false,mouse={x:innerWidth*.7,y:innerHeight*.5},orbs=[],snakes=[];const world={w:2200,h:1600};
+const rand=(a,b)=>a+Math.random()*(b-a),norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function makeSnake(name,x,y,color,bot=false){let body=[];for(let i=0;i<12;i++)body.push({x:x-i*9,y});return{name,x,y,a:Math.random()*Math.PI*2,color,body,len:12,bot,alive:true,turnSeed:Math.random()*20,targetTimer:0}}
+function spawnOrb(){orbs.push({x:rand(25,W-25),y:rand(25,H-25),r:rand(3,6),c:['#42c8e8','#b783ee','#ffc95e','#73d6a2'][Math.floor(rand(0,4))],v:Math.random()<.12?3:1})}
+function start(isArena=false){arenaMode=isArena;orbs=[];snakes=[makeSnake('You',W*.35,H*.5,(palette.find(x=>x[0]===selected)||palette[0])[1])];const count=arenaMode?19:1;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=arenaMode?rand(180,Math.min(W,H)*.46):Math.min(W,H)*.28;snakes.push(makeSnake('Bot '+(i+1),W/2+Math.cos(a)*r,H/2+Math.sin(a)*r,palette[(i+1)%palette.length][1],true))}for(let i=0;i<160;i++)spawnOrb();active=true;paused=false;$('menu').style.display='none';$('gameview').style.display='block';$('pause').textContent='Ⅱ PAUSE'}
+function finish(won){active=false;if(won){coins+=10;localStorage.setItem('ds_coins',coins)}$('menuCoins').textContent=coins;$('menu').style.display='flex';$('gameview').style.display='none';$('menu').querySelector('h1').innerHTML=won?'YOU <span>WIN!</span>':'TRY <span>AGAIN.</span>';$('menu').querySelector('.intro').textContent=won?'You outlasted your rival! You earned 10 coins.':'Your snake was eliminated. Ready for another round?'}
+function steer(s,dt){
+ let target=s.a;
+ if(!s.bot){
+  target=Math.atan2(mouse.y-s.y,mouse.x-s.x);
+ }else{
+  s.targetTimer-=dt;
+  if(s.targetTimer<=0){
+   s.targetTimer=rand(.18,.34);
+   const nearby=snakes.filter(o=>o!==s&&o.alive).map(o=>({o,d:Math.hypot(o.x-s.x,o.y-s.y)})).filter(v=>v.d<520);
+   const bigger=nearby.filter(v=>v.o.len>s.len*1.18).sort((a,b)=>a.d-b.d)[0];
+   const prey=nearby.filter(v=>v.o.len<s.len*.9&&v.d<430).sort((a,b)=>a.d-b.d)[0];
+   if(bigger){
+    s.aiMode='evade';
+    const threat=bigger.o;
+    s.wanted=Math.atan2(s.y-threat.y,s.x-threat.x)+rand(-.35,.35);
+   }else if(prey){
+    s.aiMode='hunt';
+    const victim=prey.o;
+    const side=Math.sin(s.x*.013+s.y*.009)>0?1:-1;
+    const lead=70+Math.min(90,Math.hypot(victim.x-s.x,victim.y-s.y)*.18);
+    const tx=victim.x+Math.cos(victim.a)*lead-Math.sin(victim.a)*side*45;
+    const ty=victim.y+Math.sin(victim.a)*lead+Math.cos(victim.a)*side*45;
+    s.wanted=Math.atan2(ty-s.y,tx-s.x);
+   }else{
+    s.aiMode='forage';
+    const food=orbs.map(o=>({o,d:Math.hypot(o.x-s.x,o.y-s.y)})).filter(v=>v.d<650).sort((a,b)=>a.d-b.d).slice(0,8);
+    if(food.length){
+     const pick=food[Math.floor(Math.random()*Math.min(3,food.length))].o;
+     s.wanted=Math.atan2(pick.y-s.y,pick.x-s.x);
+    }else{
+     if(!s.roamPoint||Math.hypot(s.roamPoint.x-s.x,s.roamPoint.y-s.y)<100)s.roamPoint={x:rand(80,W-80),y:rand(80,H-80)};
+     s.wanted=Math.atan2(s.roamPoint.y-s.y,s.roamPoint.x-s.x);
+    }
+   }
+  }
+  target=s.wanted??s.a;
+  // A small separation force stops bots from endlessly circling one another.
+  let ax=0,ay=0;
+  for(const other of snakes){
+   if(other===s||!other.alive)continue;
+   const dx=s.x-other.x,dy=s.y-other.y,d=Math.hypot(dx,dy);
+   if(d>0&&d<78){const force=(78-d)/78;ax+=(dx/d)*force;ay+=(dy/d)*force}
+  }
+  if(Math.hypot(ax,ay)>.08){
+   const avoid=Math.atan2(ay,ax),blend=s.aiMode==='evade'?.7:.34;
+   const delta=norm(avoid-target);target+=delta*blend;
+  }
+ }
+ const diff=norm(target-s.a);
+ const turnRate=s.bot?3.1:2.8;
+ s.a+=Math.max(-turnRate*dt,Math.min(turnRate*dt,diff));
+ const speed=s.bot?(s.aiMode==='hunt'?139:128):132;
+ s.x+=Math.cos(s.a)*speed*dt;s.y+=Math.sin(s.a)*speed*dt;
+ const margin=38;
+ if(s.x<margin)s.a+=Math.min(2.8*dt,Math.abs(norm(0-s.a))*.35);
+ if(s.x>W-margin)s.a-=Math.min(2.8*dt,Math.abs(norm(Math.PI-s.a))*.35);
+ if(s.y<margin)s.a+=Math.min(2.8*dt,Math.abs(norm(Math.PI/2-s.a))*.35);
+ if(s.y>H-margin)s.a-=Math.min(2.8*dt,Math.abs(norm(-Math.PI/2-s.a))*.35);
+ s.x=Math.max(8,Math.min(W-8,s.x));s.y=Math.max(8,Math.min(H-8,s.y));
+ s.body.unshift({x:s.x,y:s.y});
+ while(s.body.length>s.len*4.2)s.body.pop();
+}
+function update(dt){if(!active||paused)return;for(const s of snakes){if(!s.alive)continue;steer(s,dt);for(let i=0;i<orbs.length;i++){let o=orbs[i];if(Math.hypot(s.x-o.x,s.y-o.y)<13+o.r){s.len+=o.v;if(s.name==='You'){coins+=o.v;localStorage.setItem('ds_coins',coins)}orbs.splice(i,1);spawnOrb();break}}for(const other of snakes){if(other===s||!other.alive)continue;for(let i=8;i<other.body.length;i+=3)if(Math.hypot(s.x-other.body[i].x,s.y-other.body[i].y)<13){s.alive=false;if(s.name==='You'&&!arenaMode)finish(false);break}}}if(arenaMode){let aliveBots=snakes.filter(s=>s.bot&&s.alive).length;while(aliveBots<19){const a=Math.random()*Math.PI*2;snakes.push(makeSnake('Bot '+(snakes.length),rand(80,W-80),rand(80,H-80),palette[Math.floor(rand(1,palette.length))][1],true));aliveBots++}}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#eaf2fb';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#d5e3f3';ctx.lineWidth=1;for(let x=0;x<W;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(const o of orbs){ctx.shadowBlur=15;ctx.shadowColor=o.c;ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill()}ctx.shadowBlur=0;for(const s of snakes){if(!s.alive)continue;for(let i=s.body.length-1;i>=0;i--){let p=s.body[i];ctx.globalAlpha=.88;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(p.x,p.y,9.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1.5;ctx.stroke()}ctx.globalAlpha=1;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.x,s.y,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x+Math.cos(s.a)*5,s.y+Math.sin(s.a)*5,2.5,0,7);ctx.fill()}$('length').textContent=snakes[0]?.len||10;$('coins').textContent=coins+' coins';$('ranks').innerHTML=snakes.filter(s=>s.alive).slice().sort((a,b)=>b.len-a.len).slice(0,8).map(s=>'<li>'+s.name+' — '+s.len+'</li>').join('');drawMap()}
+const mapCanvas=$('mapCanvas'),mctx=mapCanvas.getContext('2d');function drawMap(){const r=mapCanvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(mapCanvas.width!==Math.round(r.width*d)||mapCanvas.height!==Math.round(r.height*d)){mapCanvas.width=r.width*d;mapCanvas.height=r.height*d}mctx.setTransform(d,0,0,d,0,0);mctx.clearRect(0,0,r.width,r.height);mctx.fillStyle='#edf5ff';mctx.fillRect(0,0,r.width,r.height);mctx.strokeStyle='#d0dfef';mctx.strokeRect(5,5,r.width-10,r.height-10);for(const s of snakes){if(!s.alive)continue;const x=6+(s.x/W)*(r.width-12),y=6+(s.y/H)*(r.height-12);mctx.fillStyle=s.name==='You'?'#2879f5':s.color;mctx.beginPath();mctx.arc(x,y,s.name==='You'?4.5:3,0,Math.PI*2);mctx.fill()}}
+function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if($('gameview').style.display==='block')draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+$('play').onclick=()=>start(false);$('arenaPlay').onclick=()=>start(true);$('restart').onclick=()=>start(arenaMode);$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'};$('exit').onclick=()=>{active=false;$('gameview').style.display='none';$('menu').style.display='flex'};
+function line(t){$('log').textContent+='\n'+t;$('log').scrollTop=$('log').scrollHeight}
+addEventListener('keydown',e=>{if(e.key==='~'||e.key==='Backquote'){e.preventDefault();$('console').style.display=$('console').style.display==='block'?'none':'block';if($('console').style.display==='block')$('cmd').focus()}if(e.key==='Escape'){$('console').style.display='none';$('inventory').style.display='none'}});
+$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;let v=$('cmd').value.trim();$('cmd').value='';if(!v)return;line('admin> '+v);if(v.toLowerCase()==='help')line('help — list commands\nstatus — show prototype status\nGame-changing admin commands require verified Deluxe admin authentication.');else if(v.toLowerCase()==='status')line('Prototype mode: local bot match. Deluxe account link: not connected.');else line('ERROR: Admin authentication is not connected. Command not executed.')});
+})();
