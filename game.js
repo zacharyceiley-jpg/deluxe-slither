@@ -90,5 +90,31 @@ canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();m
 $('play').onclick=()=>start(false);$('arenaPlay').onclick=()=>start(true);$('restart').onclick=()=>start(arenaMode);$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'};$('exit').onclick=()=>{active=false;$('gameview').style.display='none';$('menu').style.display='flex'};
 function line(t){$('log').textContent+='\n'+t;$('log').scrollTop=$('log').scrollHeight}
 addEventListener('keydown',e=>{if(e.key==='~'||e.key==='Backquote'){e.preventDefault();$('console').style.display=$('console').style.display==='block'?'none':'block';if($('console').style.display==='block')$('cmd').focus()}if(e.key==='Escape'){$('console').style.display='none';$('inventory').style.display='none'}});
-$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;let v=$('cmd').value.trim();$('cmd').value='';if(!v)return;line('admin> '+v);if(v.toLowerCase()==='help')line('help — list commands\nstatus — show prototype status\nGame-changing admin commands require verified Deluxe admin authentication.');else if(v.toLowerCase()==='status')line('Prototype mode: local bot match. Deluxe account link: not connected.');else line('ERROR: Admin authentication is not connected. Command not executed.')});
+const adminOnly=new Set(['spawnbot','removebots','clearorbs','setcoins','bots','announce']);
+const commandHelp='Public: help, status, clear, pause, resume, restart. Admin: arena, spawnbot, removebots, clearorbs, bots <count>, setcoins <amount>, announce <message>. Admin commands only affect this local prototype; they are not server-wide.';
+function runCommand(raw){
+ const parts=raw.trim().split(/\\s+/),cmd=(parts.shift()||'').toLowerCase(),args=parts;
+ const isAdmin=!!window.deluxeSlitherAuth?.isAdmin?.();
+ if(!cmd)return;
+ if(adminOnly.has(cmd)&&!isAdmin){line('ERROR: This command requires a verified Deluxe admin account.');return}
+ switch(cmd){
+ case 'help':line(commandHelp);break;
+ case 'status':line('Mode: '+(active?(arenaMode?'Arena':'1v1'):'Menu')+' | Snakes: '+snakes.filter(s=>s.alive).length+' | Orbs: '+orbs.length+' | Account: '+(window.deluxeSlitherAuth?.getUser?.()?.username||'Guest')+' | Admin: '+(isAdmin?'yes':'no')+' | Saves: local browser only.');break;
+ case 'clear':$('log').textContent='Command history cleared.';break;
+ case 'pause':if(active){paused=true;$('pause').textContent='▶ RESUME';line('Game paused.')}else line('No active game.');break;
+ case 'resume':if(active){paused=false;$('pause').textContent='Ⅱ PAUSE';line('Game resumed.')}else line('No active game.');break;
+ case 'restart':if(active){start(arenaMode);line('Match restarted.')}else line('Start a match first.');break;
+ case 'arena':start(true);line('Local arena started with 20 snakes.');break;
+ case 'spawnbot':{if(!active){line('Start a match first.');break}const n=snakes.filter(s=>s.bot&&s.alive).length;snakes.push(makeSnake('Admin Bot '+(n+1),rand(80,W-80),rand(80,H-80),palette[Math.floor(rand(1,palette.length))][1],true));line('Spawned one bot.');break}
+ case 'removebots':{let n=0;snakes.forEach(s=>{if(s.bot&&s.alive){s.alive=false;n++}});line('Removed '+n+' active bots.');break}
+ case 'clearorbs':orbs=[];line('Cleared all orbs.');break;
+ case 'bots':{const count=Number(args[0]);if(!Number.isInteger(count)||count<0||count>50){line('Usage: bots <0–50>');break}if(!active){line('Start a match first.');break}let bots=snakes.filter(s=>s.bot&&s.alive);while(bots.length>count){bots.pop().alive=false}while(bots.length<count){const b=makeSnake('Bot '+(snakes.length+1),rand(80,W-80),rand(80,H-80),palette[Math.floor(rand(1,palette.length))][1],true);snakes.push(b);bots.push(b)}line('Active bots set to '+count+'.');break}
+ case 'setcoins':{const amount=Number(args[0]);if(!Number.isInteger(amount)||amount<0||amount>1000000){line('Usage: setcoins <0–1000000>');break}coins=amount;localStorage.setItem('ds_coins',coins);$('menuCoins').textContent=coins;$('coins').textContent=coins+' coins';line('Local coin balance set to '+coins+'.');break}
+ case 'announce':line('Local notice: '+(args.join(' ')||'(empty)'));break;
+ default:line('Unknown command: '+cmd+'. Type help.');
+ }
+}
+$('cmd').addEventListener('input',()=>{const value=$('cmd').value.toLowerCase();const matches=['help','status','clear','pause','resume','restart','arena','spawnbot','removebots','clearorbs','bots','setcoins','announce'].filter(x=>x.startsWith(value.split(/\\s/)[0]));$('cmd').setAttribute('title',matches.join(' · '))});
+$('cmd').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=$('cmd').value.trim();$('cmd').value='';if(v){line('slither> '+v);runCommand(v)}});
+
 })();
