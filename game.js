@@ -18,7 +18,7 @@ const rand=(a,b)=>a+Math.random()*(b-a),norm=a=>Math.atan2(Math.sin(a),Math.cos(
 function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 function makeSnake(name,x,y,color,bot=false){let body=[];for(let i=0;i<12;i++)body.push({x:x-i*9,y});return{name,x,y,a:Math.random()*Math.PI*2,color,body,len:12,bot,alive:true,turnSeed:Math.random()*20,targetTimer:0}}
 function spawnOrb(){orbs.push({x:rand(world.lava+35,world.w-world.lava-35),y:rand(world.lava+35,world.h-world.lava-35),r:rand(3,6),c:['#42c8e8','#b783ee','#ffc95e','#73d6a2'][Math.floor(rand(0,4))],v:Math.random()<.12?3:1})}
-function start(isArena=false){arenaMode=isArena;targetArenaBots=19;revivesLeft=4;dead=false;$('deathScreen').style.display='none';orbs=[];snakes=[makeSnake('You',world.w*.5,world.h*.5,(palette.find(x=>x[0]===selected)||palette[0])[1])];const count=arenaMode?19:1;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=arenaMode?rand(180,700):rand(250,850);snakes.push(makeSnake('Bot '+(i+1),world.w/2+Math.cos(a)*r,world.h/2+Math.sin(a)*r,palette[(i+1)%palette.length][1],true))}for(let i=0;i<160;i++)spawnOrb();active=true;paused=false;$('menu').style.display='none';$('gameview').style.display='block';$('pause').textContent='Ⅱ PAUSE'}
+function start(isArena=false){stopMenuMusic();arenaMode=isArena;targetArenaBots=19;revivesLeft=4;dead=false;$('deathScreen').style.display='none';orbs=[];snakes=[makeSnake('You',world.w*.5,world.h*.5,(palette.find(x=>x[0]===selected)||palette[0])[1])];const count=arenaMode?19:1;for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=arenaMode?rand(180,700):rand(250,850);snakes.push(makeSnake('Bot '+(i+1),world.w/2+Math.cos(a)*r,world.h/2+Math.sin(a)*r,palette[(i+1)%palette.length][1],true))}for(let i=0;i<160;i++)spawnOrb();active=true;paused=false;$('menu').style.display='none';$('gameview').style.display='block';$('pause').textContent='Ⅱ PAUSE'}
 function finish(won){active=false;if(!won){showDeathScreen();return}if(won){coins+=10;localStorage.setItem('ds_coins',coins)}$('menuCoins').textContent=coins;$('menu').style.display='flex';$('gameview').style.display='none';$('menu').querySelector('h1').innerHTML='YOU <span>WIN!</span>';$('menu').querySelector('.intro').textContent='You outlasted your rival! You earned 10 coins.'}
 function showDeathScreen(){if(dead)return;dead=true;active=false;paused=true;$('gameview').style.display='block';$('deathScreen').style.display='flex';$('reviveCount').textContent=revivesLeft+' FREE REVIVE'+(revivesLeft===1?'':'S')+' LEFT';$('freeRevive').disabled=revivesLeft<=0;$('freeRevive').style.opacity=revivesLeft<=0?'.45':'1';$('adRevive').style.display=revivesLeft<=0?'block':'none';$('adNote').textContent=revivesLeft<=0?'Rewarded ads are not connected yet.':'Your match is paused while you choose.'}
 function revive(){if(!dead||revivesLeft<=0)return;revivesLeft--;const old=snakes[0],color=old?.color||(palette.find(x=>x[0]===selected)||palette[0])[1];const x=rand(world.lava+350,world.w-world.lava-350),y=rand(world.lava+350,world.h-world.lava-350);snakes[0]=makeSnake('You',x,y,color);cameraX=Math.max(0,Math.min(world.w-W/cameraZoom,x-W/(2*cameraZoom)));cameraY=Math.max(0,Math.min(world.h-H/cameraZoom,y-H/(2*cameraZoom)));dead=false;$('deathScreen').style.display='none';active=true;paused=false;$('pause').textContent='Ⅱ PAUSE';}
@@ -88,13 +88,34 @@ function loop(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);if($('g
 canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mouse.x=cameraX+(e.clientX-r.left)/cameraZoom;mouse.y=cameraY+(e.clientY-r.top)/cameraZoom});
 $('play').onclick=()=>start(false);$('arenaPlay').onclick=()=>start(true);$('restart').onclick=()=>start(arenaMode);$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'};$('exit').onclick=()=>{active=false;dead=false;$('deathScreen').style.display='none';$('gameview').style.display='none';$('menu').style.display='flex'};$('freeRevive').onclick=revive;$('returnMenu').onclick=()=>{$('deathScreen').style.display='none';dead=false;paused=false;active=false;$('gameview').style.display='none';$('menu').style.display='flex';startMenuMusic()};$('adRevive').onclick=()=>{$('adNote').textContent='Rewarded ads are not configured yet. Connect an ad provider to enable this.'};
 
-// Play the menu music file uploaded to this repository.
-const menuTrack=new Audio('https://raw.githubusercontent.com/zacharyceiley-jpg/deluxe-slither/main/snakelobbymusic%3Amenutrack.mp3');
-menuTrack.loop=true;menuTrack.preload='auto';menuTrack.volume=.42;
-let musicOn=true;
-function startMenuMusic(){if(!musicOn||$('menu').style.display==='none')return;const attempt=menuTrack.play();if(attempt&&attempt.catch)attempt.catch(()=>{});}
+// Play the exact MP3 uploaded in the repository root.
+const menuTrack=new Audio('./snakelobbymusic%3Amenutrack.mp3');
+menuTrack.loop=true;
+menuTrack.preload='auto';
+menuTrack.volume=.42;
+let musicOn=localStorage.getItem('ds_music_off')!=='1';
+menuTrack.addEventListener('error',()=>{$('musicToggle').textContent='♫ AUDIO ERROR';});
+function startMenuMusic(){
+ if(!musicOn||$('menu').style.display==='none')return;
+ menuTrack.play().then(()=>{$('musicToggle').textContent='♫ MUSIC ON';}).catch(()=>{
+  $('musicToggle').textContent='♫ TAP FOR MUSIC';
+ });
+}
 function stopMenuMusic(){menuTrack.pause();menuTrack.currentTime=0;}
-$('musicToggle').onclick=()=>{musicOn=!musicOn;$('musicToggle').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';if(musicOn)startMenuMusic();else stopMenuMusic()};document.addEventListener('pointerdown',()=>{if($('menu').style.display!=='none')startMenuMusic()},{once:true});$('play').addEventListener('click',stopMenuMusic);$('arenaPlay').addEventListener('click',stopMenuMusic);$('exit').addEventListener('click',()=>setTimeout(startMenuMusic,100));$('returnMenu').addEventListener('click',()=>setTimeout(startMenuMusic,100));$('restart').addEventListener('click',stopMenuMusic);
+$('musicToggle').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';
+$('musicToggle').onclick=()=>{
+ musicOn=!musicOn;
+ localStorage.setItem('ds_music_off',musicOn?'0':'1');
+ $('musicToggle').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';
+ if(musicOn)startMenuMusic();else stopMenuMusic();
+};
+// Autoplay is attempted on load; blocked playback retries on a user gesture.
+startMenuMusic();
+document.addEventListener('pointerdown',()=>{if($('menu').style.display!=='none')startMenuMusic();});
+document.addEventListener('keydown',()=>{if($('menu').style.display!=='none')startMenuMusic();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('menu').style.display!=='none')startMenuMusic();});
+$('exit').addEventListener('click',()=>startMenuMusic());
+$('returnMenu').addEventListener('click',()=>startMenuMusic());
 function line(t){$('log').textContent+='\n'+t;$('log').scrollTop=$('log').scrollHeight}
 addEventListener('keydown',e=>{if(e.key==='~'||e.key==='Backquote'){e.preventDefault();$('console').style.display=$('console').style.display==='block'?'none':'block';if($('console').style.display==='block')$('cmd').focus()}if(e.key==='Escape'){$('console').style.display='none';$('inventory').style.display='none'}});
 const adminOnly=new Set(['spawnbot','removebots','clearorbs','setcoins','bots','announce']);
