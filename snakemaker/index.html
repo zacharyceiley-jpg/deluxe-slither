@@ -213,7 +213,7 @@ paintPad();update();
      const res=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/git/trees/'+branch+'?recursive=1');
      if(!res.ok)throw new Error('GitHub returned '+res.status);
      const data=await res.json();
-     files=(data.tree||[]).filter(x=>x.type==='blob'&&/\.(png|jpe?g|gif|webp)$/i.test(x.path));
+     files=(data.tree||[]).filter(x=>x.type==='blob'&&/\.(png|jpe?g|gif|webp)$/i.test(x.path)&&x.path.toLowerCase()!=='snakebackdrop.png');
      $('repoImageList').innerHTML='<option value="">Select an image from the repository…</option>';
      files.forEach(file=>{const o=document.createElement('option');o.value=file.path;o.textContent=file.path;$('repoImageList').appendChild(o)});
      if(!files.length)$('repoImageList').innerHTML='<option value="">No image files found in this repository yet</option>';
