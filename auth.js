@@ -63,7 +63,7 @@ async function refreshUser(nextSession){
   currentUser={id:user.id,email:user.email||'',username,isAdmin};
   $('accountButton').textContent=username.toUpperCase();
   
-  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin,loadSave,saveState};
+  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin,loadSave,saveState,queueSave};
   await loadSave();
 }
 $('accountButton').addEventListener('click',openAuth);
@@ -90,5 +90,5 @@ $('authSignOut').addEventListener('click',async()=>{
 });
 client.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>refreshUser(nextSession),0)});
 client.auth.getSession().then(({data})=>refreshUser(data.session));
-window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,loadSave,saveState};
+window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,loadSave,saveState,queueSave};
 })();
