@@ -17,7 +17,7 @@ window.applySnakeCloudSave=save=>{
  renderSkins();
 };
 function scheduleCloudSave(){
- if(window.deluxeSlitherAuth?.getUser?.())window.deluxeSlitherAuth.saveState(window.getSnakeLocalSave());
+ if(window.deluxeSlitherAuth?.getUser?.())window.deluxeSlitherAuth.queueSave(window.getSnakeLocalSave());
 }
 if(window.deluxeSlitherAuth?.getUser?.())window.deluxeSlitherAuth.loadSave();
 $('openInventory').onclick=()=>{$('inventory').style.display='grid';pending=selected;renderSkins()};
