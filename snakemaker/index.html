@@ -59,6 +59,7 @@ function script(s){const entry={id:s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-
   window.CUSTOM_SNAKES.push(snake);
 
   function fillCanvas(g,x,y,color){const w=g.canvas.width,h=g.canvas.height,ix=Math.max(0,Math.min(w-1,Math.floor(x))),iy=Math.max(0,Math.min(h-1,Math.floor(y))),im=g.getImageData(0,0,w,h),d=im.data,at=(ix+iy*w)*4,tr=d[at],tg=d[at+1],tb=d[at+2],ta=d[at+3],col=color.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));if(tr===col[0]&&tg===col[1]&&tb===col[2]&&ta===255)return;const seen=new Uint8Array(w*h),stack=[ix+iy*w];while(stack.length){const p=stack.pop();if(p<0||p>=w*h||seen[p])continue;seen[p]=1;const q=p*4;if(Math.abs(d[q]-tr)>35||Math.abs(d[q+1]-tg)>35||Math.abs(d[q+2]-tb)>35||Math.abs(d[q+3]-ta)>35)continue;d[q]=col[0];d[q+1]=col[1];d[q+2]=col[2];d[q+3]=255;const px=p%w,py=(p/w)|0;if(px)stack.push(p-1);if(px<w-1)stack.push(p+1);if(py)stack.push(p-w);if(py<h-1)stack.push(p+w)}g.putImageData(im,0,0)}
+  function drawArtwork(g,marks,x,y,w,h){if(!marks?.length)return;const layer=document.createElement("canvas");layer.width=640;layer.height=190;const lg=layer.getContext("2d");marks.forEach(m=>drawMark(lg,m));g.drawImage(layer,x,y,w,h);}
   function drawMark(g,m){if(m.tool==="fill"){fillCanvas(g,m.x,m.y,m.color);return;}g.save();g.strokeStyle=m.color;g.lineWidth=m.size;g.lineCap="round";g.lineJoin="round";if(m.tool==="pen"){g.beginPath();m.points.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}else if(m.tool==="line"){g.beginPath();g.moveTo(m.x1,m.y1);g.lineTo(m.x2,m.y2);g.stroke()}else if(m.tool==="circle"){g.beginPath();g.ellipse((m.x1+m.x2)/2,(m.y1+m.y2)/2,Math.max(2,Math.abs(m.x2-m.x1)/2),Math.max(2,Math.abs(m.y2-m.y1)/2),0,0,Math.PI*2);g.stroke()}else if(m.tool==="rect")g.strokeRect(m.x1,m.y1,m.x2-m.x1,m.y2-m.y1);g.restore();}
   // Draws the snake on a Canvas 2D context.
   // x/y are the head position; angle is its facing direction; scale is optional.
@@ -82,10 +83,10 @@ function script(s){const entry={id:s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-
           ctx.moveTo(px - 2*scale, py + 3*scale); ctx.lineTo(px - 5*scale, py + 12*scale);
           ctx.moveTo(px + 2*scale, py + 3*scale); ctx.lineTo(px + 6*scale, py + 12*scale);
           ctx.stroke();
-          if(snake.artwork?.legs?.length){ctx.save();ctx.translate(px-13*scale,py+5*scale);ctx.scale(26*scale/640,22*scale/190);snake.artwork.legs.forEach(m=>drawMark(ctx,m));ctx.restore();}
+          if(snake.artwork?.legs?.length)drawArtwork(ctx,snake.artwork.legs,px-13*scale,py+5*scale,26*scale,22*scale);
         }
       }
-      if(snake.artwork?.body?.length){ctx.save();ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.clip();ctx.translate(px-r,py-r);ctx.scale((2*r)/640,(2*r)/190);snake.artwork.body.forEach(m=>drawMark(ctx,m));ctx.restore();}
+      if(snake.artwork?.body?.length){ctx.save();ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.clip();drawArtwork(ctx,snake.artwork.body,px-r,py-r,2*r,2*r);ctx.restore();}
       ctx.fillStyle = i % 3 === 0 ? snake.accentColor : snake.bodyColor;
       ctx.beginPath();
       if (snake.bodyShape === "square") ctx.rect(px-r, py-r, r*2, r*2);
@@ -100,7 +101,7 @@ function script(s){const entry={id:s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-
       else ctx.arc(px, py, r, 0, Math.PI*2);
       ctx.fill();
     }
-    if(snake.artwork?.head?.length){ctx.save();ctx.beginPath();ctx.arc(0,0,10*scale,0,Math.PI*2);ctx.clip();ctx.translate(-10*scale,-10*scale);ctx.scale(20*scale/640,20*scale/190);snake.artwork.head.forEach(m=>drawMark(ctx,m));ctx.restore();}
+    if(snake.artwork?.head?.length){ctx.save();ctx.beginPath();ctx.arc(0,0,10*scale,0,Math.PI*2);ctx.clip();drawArtwork(ctx,snake.artwork.head,-10*scale,-10*scale,20*scale,20*scale);ctx.restore();}
     ctx.fillStyle = snake.headColor || snake.bodyColor;
     ctx.beginPath(); ctx.arc(0, 0, 10 * scale, 0, Math.PI*2); ctx.fill();
     const eye = snake.eyeStyle || "classic";
