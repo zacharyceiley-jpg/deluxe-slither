@@ -206,7 +206,7 @@ paintPad();update();
    return c;
  }
  function drawBentImage(source,pts){
-   const iw=source.naturalWidth,ih=source.naturalHeight,strip=2;
+   const iw=source.naturalWidth||source.width,ih=source.naturalHeight||source.height,strip=2;
    const imageScale=Math.min(690/iw,300/ih);
    // Each narrow vertical strip follows the corresponding point on the spine.
    // Its destination width is the local distance travelled by that source strip.
