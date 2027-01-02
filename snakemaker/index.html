@@ -12,6 +12,8 @@ main{max-width:1250px;margin:28px auto;padding:0 18px 36px}.intro{margin-bottom:
 .layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(360px,1.15fr);gap:18px;align-items:start}.panel{background:#151f30eF;border:1px solid #2b3b53;border-radius:22px;padding:21px;box-shadow:0 18px 55px #0005}.panel h2{font-size:19px;margin:0 0 16px;color:#f0f5ff}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:850;color:#a9bad4;margin-bottom:7px}.field input[type=text],.field input[type=number],.field select{width:100%;padding:11px 12px;border:1px solid #354862;border-radius:11px;background:#0e1828;color:#eaf1ff;font:inherit}.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.colors input{width:100%;height:42px;border:0;background:transparent;cursor:pointer}.range{width:100%;accent-color:#54a9ff}.checkline{display:flex;align-items:center;gap:9px;color:#b7c7df;font-weight:750;font-size:13px}.checkline input{accent-color:#4382ed;width:17px;height:17px}.previewbox{min-height:310px;border-radius:17px;background:linear-gradient(145deg,#111e31,#1c1a31);display:grid;place-items:center;overflow:hidden;position:relative}.previewbox:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#40516b 1px,transparent 1px);background-size:22px 22px;opacity:.55}.previewbox canvas{width:100%;height:290px;position:relative;z-index:1}.meta{display:flex;justify-content:space-between;gap:12px;margin-top:13px;color:#9aabc5;font-size:12px;font-weight:750}.price{display:flex;gap:10px;align-items:center}.price input{flex:1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}.btn{border:1px solid #354862;border-radius:12px;padding:12px 16px;font-weight:900;cursor:pointer}.primary{color:white;border:0;background:linear-gradient(110deg,#397cf0,#35bcd1)}.light{background:#24344d;color:#dce9ff}.codepanel{margin-top:18px}.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px}.codehead h2{margin:0}.code{width:100%;height:320px;resize:vertical;margin-top:14px;padding:15px;border-radius:13px;border:1px solid #354862;background:#080f1c;color:#d9e9ff;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.hint{font-size:12px;color:#8fa2bf;line-height:1.5;margin:12px 0 0}.status{font-size:12px;color:#6ee0b3;font-weight:800;min-height:18px}
 .draw-tools{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.draw-tools select,.draw-tools input{background:#0e1828;color:#eaf1ff;border:1px solid #354862;border-radius:9px;padding:8px}.draw-tools input[type=color]{width:42px;height:36px;padding:2px}.draw-tools input[type=range]{width:90px;accent-color:#54a9ff}.drawpad{width:100%;height:190px;display:block;background:#0b1422;border:1px solid #354862;border-radius:12px;touch-action:none;cursor:crosshair}.draw-note{font-size:11px;color:#8fa2bf;margin:7px 0 0}.shape-grid,.eye-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.preset{background:#0e1828;border:1px solid #354862;color:#c5d5ed;border-radius:12px;padding:10px 7px;font-size:12px;font-weight:850;cursor:pointer}.preset.active{border-color:#55a9ff;background:#17365a;color:#fff;box-shadow:0 0 0 2px #55a9ff22}.preset-swatch{height:27px;display:grid;place-items:center;margin-bottom:4px}.eye-preview{font-size:22px;letter-spacing:2px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.previewbox{min-height:250px}.previewbox canvas{height:230px}}
+
+.rig-panel{margin-top:20px}.rig-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.rig-stage{background:#080f1c;border:1px solid #354862;border-radius:14px;overflow:hidden}.rig-stage canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}.rig-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.rig-controls input,.rig-controls select{min-width:0;background:#0e1828;color:#eaf1ff;border:1px solid #354862;border-radius:9px;padding:9px}.rig-controls input[type=text]{flex:1;min-width:190px}.rig-side{background:#101a2a;border:1px solid #2b3b53;border-radius:14px;padding:14px}.rig-side p{font-size:12px;color:#9aabc5;line-height:1.5}.rig-joints{display:flex;flex-wrap:wrap;gap:6px}.rig-joints button{background:#1d304b;color:#dce9ff;border:1px solid #405775;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}.rig-joints button.active{background:#245b87;border-color:#69c8ff}.rig-output{width:100%;height:130px;margin-top:10px;background:#080f1c;color:#d9e9ff;border:1px solid #354862;border-radius:10px;padding:10px;font:11px/1.5 monospace}@media(max-width:850px){.rig-layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -39,6 +41,40 @@ main{max-width:1250px;margin:28px auto;padding:0 18px 36px}.intro{margin-bottom:
 <div class="codepanel"><div class="codehead"><h2>Export script</h2><button class="btn light" id="copy">Copy code</button></div><textarea class="code" id="output" spellcheck="false" readonly placeholder="Your generated one-script snake code will appear here."></textarea><p class="hint">The export contains the snake's settings and a reusable canvas drawing function. Add the whole script to your game's custom-snake code file, then include the snake entry in your shop/catalog.</p><div class="status" id="status" role="status"></div></div>
 </section>
 </div>
+
+<section class="panel rig-panel" id="imageRig">
+  <h2>Image snake rigging</h2>
+  <p class="hint">Choose an image already stored in this GitHub repository, then position its skeleton. Drag the blue joints to shape the spine. Preview bends the image along the skeleton.</p>
+  <div class="rig-controls">
+    <select id="repoImageList" aria-label="Repository images"><option value="">Loading repository images…</option></select>
+    <button class="btn light" id="refreshRepoImages">Refresh images</button>
+  </div>
+  <div class="rig-controls">
+    <input id="repoImagePath" type="text" placeholder="Or enter a repo image path, e.g. snakeskins/my-snake/full.png">
+    <button class="btn primary" id="loadRepoImage">Load image</button>
+  </div>
+  <div class="rig-layout">
+    <div>
+      <div class="rig-stage"><canvas id="rigCanvas" width="900" height="430"></canvas></div>
+      <div class="rig-controls">
+        <button class="btn light" id="resetRig">Reset skeleton</button>
+        <button class="btn light" id="addRigJoint">Add joint</button>
+        <button class="btn primary" id="playRig">▶ Preview bend</button>
+        <label class="checkline"><input id="showRigBones" type="checkbox" checked> Show skeleton</label>
+      </div>
+      <div class="meta"><span id="rigImageStatus">No image loaded yet</span><span>Drag joints to rig</span></div>
+    </div>
+    <aside class="rig-side">
+      <h2 style="font-size:16px">Skeleton setup</h2>
+      <p>Place the spine from the head towards the tail. The image is sliced into small strips and each strip follows the nearest section of the skeleton, so the snake can curve instead of rotating as one flat picture.</p>
+      <div class="field"><label>Selected joint</label><div class="rig-joints" id="rigJointButtons"></div></div>
+      <div class="field"><label class="checkline"><input id="rigLoop" type="checkbox" checked> Loop the preview animation</label></div>
+      <button class="btn primary" id="exportRig">Export skeleton setup</button>
+      <textarea class="rig-output" id="rigOutput" readonly placeholder="Your image and skeleton setup will appear here."></textarea>
+      <p class="hint">The exported rig stores the image path and joint positions. The game still needs to read this rig data to use the animated image snake in matches.</p>
+    </aside>
+  </div>
+</section>
 </main>
 <script>
 (()=>{
@@ -122,6 +158,88 @@ $('generate').onclick=()=>{$('output').value=script(config());$('status').textCo
 $('copy').onclick=async()=>{if(!$('output').value)$('output').value=script(config());try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Copied script to clipboard.'}catch(e){$('output').focus();$('output').select();$('status').textContent='Select the code and copy it manually.'}};
 $('reset').onclick=()=>{ $('snakeName').value='My Custom Snake';$('bodyColor').value='#35b9dc';$('accentColor').value='#ffffff';$('headColor').value='#2589ad';$('bodyShape').value='circle';$('shapePresets').querySelectorAll('[data-shape]').forEach(x=>x.classList.toggle('active',x.dataset.shape==='circle'));$('eyePresets').querySelectorAll('[data-eyes]').forEach(x=>x.classList.toggle('active',x.dataset.eyes==='classic'));$('segments').value=12;$('hasLegs').checked=true;$('legCount').value=3;$('legColor').value='#2589ad';$('priceType').value='coins';$('price').value=100;Object.keys(artwork).forEach(k=>artwork[k]=[defaultCircle()]);paintPad();$('output').value='';$('status').textContent='';update()};
 paintPad();update();
+})();
+</script>
+
+<script>
+(()=> {
+ const $=id=>document.getElementById(id), cv=$('rigCanvas'), g=cv.getContext('2d');
+ const owner='zacharyceiley-jpg', repo='deluxe-slither', branch='main';
+ let files=[], img=null, imagePath='', joints=[], selected=0, dragging=-1, playing=false, raf=0, phase=0;
+ const raw=path=>'https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+branch+'/'+path.split('/').map(encodeURIComponent).join('/');
+ function defaultJoints(){return Array.from({length:7},(_,i)=>({x:145+i*100,y:215}));}
+ function drawBackground(){g.fillStyle='#080f1c';g.fillRect(0,0,cv.width,cv.height);g.strokeStyle='#1b2b42';g.lineWidth=1;for(let x=0;x<cv.width;x+=30){g.beginPath();g.moveTo(x,0);g.lineTo(x,cv.height);g.stroke()}for(let y=0;y<cv.height;y+=30){g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke()}}
+ function pointAt(t,arr){const n=arr.length-1,v=Math.max(0,Math.min(n,t*n)),i=Math.min(n-1,Math.floor(v)),f=v-i,a=arr[i],b=arr[i+1];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+ function tangentAt(t,arr){const a=pointAt(Math.max(0,t-.006),arr),b=pointAt(Math.min(1,t+.006),arr);return Math.atan2(b.y-a.y,b.x-a.x);}
+ function render(animated=false){
+   drawBackground();
+   if(img){
+     const iw=img.naturalWidth,ih=img.naturalHeight,scale=Math.min(690/iw,300/ih),dw=iw*scale,dh=ih*scale;
+     const left=(cv.width-dw)/2, top=(cv.height-dh)/2;
+     if(animated){
+       const moving=joints.map((p,i)=>({x:p.x,y:p.y+Math.sin(phase+i*.65)*Math.min(22,8+i*2)}));
+       drawBentImage(img,moving);
+     } else {
+       // Initial placement uses the image's original proportions and a straight spine.
+       g.drawImage(img,left,top,dw,dh);
+     }
+   } else {
+     g.fillStyle='#8fa2bf';g.font='bold 19px system-ui';g.textAlign='center';g.fillText('Choose a repository image to begin',450,205);
+     g.font='13px system-ui';g.fillText('Images can be PNG, JPG, GIF or WebP',450,232);
+   }
+   if($('showRigBones').checked && joints.length){
+     g.save();g.lineWidth=5;g.strokeStyle='#59c5ff';g.shadowColor='#39a9ff';g.shadowBlur=8;g.beginPath();joints.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.shadowBlur=0;
+     joints.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,i===selected?10:7,0,Math.PI*2);g.fillStyle=i===selected?'#fff08a':'#59c5ff';g.fill();g.lineWidth=2;g.strokeStyle='#10233a';g.stroke();g.fillStyle='#07111f';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(String(i+1),p.x,p.y+3)});g.restore();
+   }
+ }
+ function drawBentImage(source,pts){
+   const iw=source.naturalWidth,ih=source.naturalHeight,strip=3;
+   // Draw narrow vertical source strips along the skeleton's curved centre line.
+   for(let sx=0;sx<iw;sx+=strip){
+     const t=(sx+strip/2)/iw,p=pointAt(t,pts),ang=tangentAt(t,pts);
+     const next=pointAt(Math.min(1,t+strip/iw),pts),prev=pointAt(Math.max(0,t-strip/iw),pts);
+     const length=Math.max(2,Math.hypot(next.x-prev.x,next.y-prev.y)*iw/Math.max(1,strip*2));
+     const thickness=ih*Math.min(1,Math.max(.25,length/Math.max(1,ih)));
+     g.save();g.translate(p.x,p.y);g.rotate(ang);g.drawImage(source,sx,0,strip,ih,-Math.max(1,length/2),-thickness/2,Math.max(2,length),thickness);g.restore();
+   }
+ }
+ async function loadTree(){
+   $('repoImageList').innerHTML='<option value="">Loading repository images…</option>';
+   try{
+     const res=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/git/trees/'+branch+'?recursive=1');
+     if(!res.ok)throw new Error('GitHub returned '+res.status);
+     const data=await res.json();
+     files=(data.tree||[]).filter(x=>x.type==='blob'&&/\.(png|jpe?g|gif|webp)$/i.test(x.path));
+     $('repoImageList').innerHTML='<option value="">Select an image from the repository…</option>';
+     files.forEach(file=>{const o=document.createElement('option');o.value=file.path;o.textContent=file.path;$('repoImageList').appendChild(o)});
+     if(!files.length)$('repoImageList').innerHTML='<option value="">No image files found in this repository yet</option>';
+   }catch(err){$('repoImageList').innerHTML='<option value="">Could not list repository images — enter a path below</option>';$('rigImageStatus').textContent='Image list error: '+err.message}
+ }
+ function loadPath(path){
+   if(!path)return;
+   $('rigImageStatus').textContent='Loading '+path+'…';
+   const test=new Image();test.crossOrigin='anonymous';
+   test.onload=()=>{img=test;imagePath=path;joints=defaultJoints();selected=0;updateJointButtons();$('rigImageStatus').textContent='Loaded: '+path;render(false)};
+   test.onerror=()=>{$('rigImageStatus').textContent='Could not load image: '+path};
+   test.src=raw(path);
+ }
+ function updateJointButtons(){
+   $('rigJointButtons').innerHTML='';
+   joints.forEach((p,i)=>{const b=document.createElement('button');b.textContent='Joint '+(i+1);b.className=i===selected?'active':'';b.onclick=()=>{selected=i;updateJointButtons();render(false)};$('rigJointButtons').appendChild(b)});
+ }
+ function reset(){joints=defaultJoints();selected=0;updateJointButtons();render(false)}
+ function pos(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height}}
+ cv.addEventListener('pointerdown',e=>{if(!joints.length)return;const p=pos(e);let best=-1,dist=25; joints.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){dist=d;best=i}});if(best>=0){dragging=best;selected=best;cv.setPointerCapture(e.pointerId);updateJointButtons();render(false)}});
+ cv.addEventListener('pointermove',e=>{if(dragging<0)return;const p=pos(e);joints[dragging]={x:Math.max(10,Math.min(cv.width-10,p.x)),y:Math.max(10,Math.min(cv.height-10,p.y))};render(false)});
+ const stop=()=>{dragging=-1};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
+ $('repoImageList').onchange=()=>{if($('repoImageList').value){$('repoImagePath').value=$('repoImageList').value;loadPath($('repoImageList').value)}};
+ $('loadRepoImage').onclick=()=>loadPath($('repoImagePath').value.trim().replace(/^\/+/,''));$('refreshRepoImages').onclick=loadTree;
+ $('resetRig').onclick=reset;$('addRigJoint').onclick=()=>{if(joints.length>=18)return;const a=joints[Math.max(0,selected)],b=joints[Math.min(joints.length-1,selected+1)];joints.splice(selected+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});selected++;updateJointButtons();render(false)};
+ $('showRigBones').onchange=()=>render(false);
+ function tick(){if(!playing)return;phase+=.045;render(true);raf=requestAnimationFrame(tick)}
+ $('playRig').onclick=()=>{if(!img){$('rigImageStatus').textContent='Load a repository image first.';return}playing=!playing;$('playRig').textContent=playing?'■ Stop preview':'▶ Preview bend';if(playing){phase=0;tick()}else{cancelAnimationFrame(raf);render(false)}};
+ $('exportRig').onclick=()=>{const rig={name:imagePath.split('/').slice(-2,-1)[0]||'image-snake',imagePath,imageUrl:raw(imagePath),rigType:'spine-strip-deformation',joints:joints.map(p=>({x:+(p.x/cv.width).toFixed(5),y:+(p.y/cv.height).toFixed(5)})),animation:{type:'wave-follow',loop:$('rigLoop').checked,amplitude:.055,speed:1}};$('rigOutput').value=JSON.stringify(rig,null,2);$('rigImageStatus').textContent='Skeleton setup exported.'};
+ reset();loadTree();
 })();
 </script>
 </body>
