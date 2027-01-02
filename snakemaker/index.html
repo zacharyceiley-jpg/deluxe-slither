@@ -193,14 +193,18 @@ paintPad();update();
    }
  }
  function drawBentImage(source,pts){
-   const iw=source.naturalWidth,ih=source.naturalHeight,strip=3;
-   // Draw narrow vertical source strips along the skeleton's curved centre line.
+   const iw=source.naturalWidth,ih=source.naturalHeight,strip=2;
+   const imageScale=Math.min(690/iw,300/ih);
+   // Each narrow vertical strip follows the corresponding point on the spine.
+   // Its destination width is the local distance travelled by that source strip.
    for(let sx=0;sx<iw;sx+=strip){
      const t=(sx+strip/2)/iw,p=pointAt(t,pts),ang=tangentAt(t,pts);
      const next=pointAt(Math.min(1,t+strip/iw),pts),prev=pointAt(Math.max(0,t-strip/iw),pts);
-     const length=Math.max(2,Math.hypot(next.x-prev.x,next.y-prev.y)*iw/Math.max(1,strip*2));
-     const thickness=ih*Math.min(1,Math.max(.25,length/Math.max(1,ih)));
-     g.save();g.translate(p.x,p.y);g.rotate(ang);g.drawImage(source,sx,0,strip,ih,-Math.max(1,length/2),-thickness/2,Math.max(2,length),thickness);g.restore();
+     const length=Math.max(1,Math.hypot(next.x-prev.x,next.y-prev.y)/2);
+     const thickness=ih*imageScale;
+     g.save();g.translate(p.x,p.y);g.rotate(ang);
+     g.drawImage(source,sx,0,Math.min(strip,iw-sx),ih,-length/2,-thickness/2,length,thickness);
+     g.restore();
    }
  }
  async function loadTree(){
