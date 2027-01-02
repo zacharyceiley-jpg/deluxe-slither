@@ -40,7 +40,7 @@ function drawRiggedImageSnake(s){
   const t=(sx+strip/2)/iw*(pts.length-1),i=Math.min(pts.length-2,Math.floor(t)),f=t-i,a=pts[i],b=pts[i+1],p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
   const before=pts[Math.max(0,i-1)],after=pts[Math.min(pts.length-1,i+2)],angle=Math.atan2(after.y-before.y,after.x-before.x);
   const destW=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)*(strip/iw)*(pts.length-1));
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(imageSnakeRig.flipHorizontal?-1:1,imageSnakeRig.flipVertical?-1:1);
   ctx.drawImage(im,sx,0,Math.min(strip,iw-sx),ih,-destW/2,-ih*scale/2,destW,ih*scale);
   ctx.restore();
  }
