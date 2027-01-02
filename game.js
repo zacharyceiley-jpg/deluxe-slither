@@ -35,13 +35,24 @@ let imageSnakeRig=null,imageSnakeSprite=null,imageSnakeReady=false;
 try{imageSnakeRig=JSON.parse(localStorage.getItem('ds_image_snake_rig')||'null');if(imageSnakeRig?.imagePath){imageSnakeSprite=new Image();imageSnakeSprite.crossOrigin='anonymous';imageSnakeSprite.onload=()=>{imageSnakeReady=true};imageSnakeSprite.onerror=()=>{imageSnakeReady=false;console.warn('Custom image snake failed to load')};imageSnakeSprite.src=imageSnakeRig.imageUrl||('https://raw.githubusercontent.com/zacharyceiley-jpg/deluxe-slither/main/'+imageSnakeRig.imagePath.split('/').map(encodeURIComponent).join('/'));}}catch(e){console.warn('Image snake rig could not be loaded',e)}
 function drawRiggedImageSnake(s){
  const im=imageSnakeSprite;if(!imageSnakeReady||!im||s.body.length<2)return false;
- const pts=s.body,iw=im.naturalWidth,ih=im.naturalHeight,strip=3,scale=42/ih;
- for(let sx=0;sx<iw;sx+=strip){
-  const t=(sx+strip/2)/iw*(pts.length-1),i=Math.min(pts.length-2,Math.floor(t)),f=t-i,a=pts[i],b=pts[i+1],p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
-  const before=pts[Math.max(0,i-1)],after=pts[Math.min(pts.length-1,i+2)],angle=Math.atan2(after.y-before.y,after.x-before.x);
-  const destW=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)*(strip/iw)*(pts.length-1));
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(imageSnakeRig.flipHorizontal?-1:1,imageSnakeRig.flipVertical?-1:1);
-  ctx.drawImage(im,sx,0,Math.min(strip,iw-sx),ih,-destW/2,-ih*scale/2,destW,ih*scale);
+ const pts=s.body,iw=im.naturalWidth,ih=im.naturalHeight,vertical=ih>=iw,strip=3;
+ const total=vertical?ih:iw,thickness=(vertical?iw:ih)*.62;
+ // The image's long axis follows the body. Keep its original slice size; growth
+ // repeats a body slice rather than stretching the complete nine-circle artwork.
+ const sourceSlice=Math.max(1,Math.round((imageSnakeRig.bodySlicePixels||total/9)));
+ const sourceHead=vertical?ih-sourceSlice:0;
+ const head=pts[0],tail=pts[pts.length-1];
+ const pointAtBody=t=>{const f=Math.max(0,Math.min(1,t))*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f)),u=f-i,a=pts[i],b=pts[i+1];return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u};};
+ const bodyLength=Math.max(1,(pts.length-1)*9);
+ const repeatCount=Math.max(1,Math.ceil(bodyLength/Math.max(1,sourceSlice*.62)));
+ for(let k=0;k<repeatCount;k++){
+  const sourceY=vertical?Math.max(0,sourceHead-k*sourceSlice):k*sourceSlice;
+  const sourceX=vertical?0:Math.min(total-sourceSlice,k*sourceSlice);
+  const p0=pointAtBody(Math.min(1,k/repeatCount)),p1=pointAtBody(Math.min(1,(k+1)/repeatCount));
+  const angle=Math.atan2(p1.y-p0.y,p1.x-p0.x),mid={x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2};
+  ctx.save();ctx.translate(mid.x,mid.y);ctx.rotate(angle);
+  if(vertical){ctx.scale(imageSnakeRig.flipHorizontal?-1:1,1);ctx.drawImage(im,0,sourceY,iw,sourceSlice,-thickness/2,-Math.hypot(p1.x-p0.x,p1.y-p0.y)/2,thickness,Math.max(1,Math.hypot(p1.x-p0.x,p1.y-p0.y)));}
+  else{ctx.scale(1,imageSnakeRig.flipVertical?-1:1);ctx.drawImage(im,sourceX,0,sourceSlice,ih,-Math.hypot(p1.x-p0.x,p1.y-p0.y)/2,-thickness/2,Math.max(1,Math.hypot(p1.x-p0.x,p1.y-p0.y)),thickness);}
   ctx.restore();
  }
  return true;
