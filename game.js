@@ -45,7 +45,7 @@ function getOrientedImageSnakeSprite(){
 }
 function drawRiggedImageSnake(s){
  const im=getOrientedImageSnakeSprite();if(!im||s.body.length<2)return false;
- const pts=s.body,iw=im.naturalWidth,ih=im.naturalHeight,vertical=ih>=iw,strip=3;
+ const pts=s.body,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,vertical=ih>=iw,strip=3;
  const total=vertical?ih:iw,thickness=(vertical?iw:ih)*.62;
  // The image's long axis follows the body. Keep its original slice size; growth
  // repeats a body slice rather than stretching the complete nine-circle artwork.
