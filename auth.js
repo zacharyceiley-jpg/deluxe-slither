@@ -4,6 +4,42 @@ const client=window.supabase.createClient(window.SUD_CONFIG.supabaseUrl,window.S
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 let currentUser=null,session=null;
+
+const saveEndpoint='https://eixwaavbpuqllhenoagz.supabase.co/functions/v1/snake-player-save';
+let saveTimer=null,cloudReady=false;
+async function cloudRequest(method,body){
+  if(!session?.access_token)throw new Error('Sign in to your Deluxe account first.');
+  const response=await fetch(saveEndpoint,{method,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Cloud save request failed.');
+  return result.save;
+}
+async function loadSave(){
+  if(!session?.user)return null;
+  try{
+    const save=await cloudRequest('GET');
+    if(save){
+      localStorage.setItem('ds_coins',String(save.coins||0));
+      localStorage.setItem('ds_skin',save.selected_snake||'Ocean');
+      if(typeof window.applySnakeCloudSave==='function')window.applySnakeCloudSave(save);
+    }else if(typeof window.getSnakeLocalSave==='function'){
+      await cloudRequest('PUT',window.getSnakeLocalSave());
+    }
+    cloudReady=true;
+    return save;
+  }catch(error){console.warn('Snake cloud load failed:',error);return null}
+}
+async function saveState(data){
+  if(!session?.user)return false;
+  try{await cloudRequest('PUT',data);cloudReady=true;return true}
+  catch(error){console.warn('Snake cloud save failed:',error);return false}
+}
+function queueSave(data){
+  if(!session?.user)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>saveState(data),700);
+}
+
 function hasAdminRole(user,profile){const values=[user?.app_metadata?.role,user?.app_metadata?.roles,profile?.role,profile?.roles,profile?.account_role,profile?.user_role].flat().filter(Boolean).map(v=>String(v).toLowerCase().replace(/[ _-]/g,''));return values.includes('admin')||values.includes('administrator')}
 function message(text,good=false){const el=$('authMessage');el.textContent=text;el.style.color=good?'#21875d':''}
 function openAuth(){
@@ -27,7 +63,8 @@ async function refreshUser(nextSession){
   currentUser={id:user.id,email:user.email||'',username,isAdmin};
   $('accountButton').textContent=username.toUpperCase();
   
-  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin};
+  window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,isAdmin:()=>!!currentUser?.isAdmin,loadSave,saveState};
+  await loadSave();
 }
 $('accountButton').addEventListener('click',openAuth);
 $('authClose').addEventListener('click',closeAuth);
@@ -53,5 +90,5 @@ $('authSignOut').addEventListener('click',async()=>{
 });
 client.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>refreshUser(nextSession),0)});
 client.auth.getSession().then(({data})=>refreshUser(data.session));
-window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session};
+window.deluxeSlitherAuth={client,getUser:()=>currentUser,getSession:()=>session,loadSave,saveState};
 })();
