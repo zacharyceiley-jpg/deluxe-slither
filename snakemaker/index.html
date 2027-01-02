@@ -242,7 +242,7 @@ paintPad();update();
  $('showRigBones').onchange=()=>render(false);
  function tick(){if(!playing)return;phase+=.045;render(true);raf=requestAnimationFrame(tick)}
  $('playRig').onclick=()=>{if(!img){$('rigImageStatus').textContent='Load a repository image first.';return}playing=!playing;$('playRig').textContent=playing?'■ Stop preview':'▶ Preview bend';if(playing){phase=0;tick()}else{cancelAnimationFrame(raf);render(false)}};
- $('exportRig').onclick=()=>{const rig={name:imagePath.split('/').slice(-2,-1)[0]||'image-snake',imagePath,imageUrl:raw(imagePath),rigType:'spine-strip-deformation',joints:joints.map(p=>({x:+(p.x/cv.width).toFixed(5),y:+(p.y/cv.height).toFixed(5)})),animation:{type:'wave-follow',loop:$('rigLoop').checked,amplitude:.055,speed:1}};$('rigOutput').value=JSON.stringify(rig,null,2);$('rigImageStatus').textContent='Skeleton setup exported.'};
+ $('exportRig').onclick=()=>{const rig={name:imagePath.split('/').slice(-2,-1)[0]||'image-snake',imagePath,imageUrl:raw(imagePath),rigType:'spine-strip-deformation',joints:joints.map(p=>({x:+(p.x/cv.width).toFixed(5),y:+(p.y/cv.height).toFixed(5)})),animation:{type:'follow-game-body',loop:$('rigLoop').checked,amplitude:.055,speed:1}};$('rigOutput').value=JSON.stringify(rig,null,2);try{localStorage.setItem('ds_image_snake_rig',JSON.stringify(rig));$('rigImageStatus').textContent='Rig saved to this browser. It will be used for your player snake on this site.'}catch(e){$('rigImageStatus').textContent='Could not save rig in this browser.'}};
  reset();loadTree();
 })();
 </script>
