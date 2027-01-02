@@ -57,6 +57,8 @@ main{max-width:1250px;margin:28px auto;padding:0 18px 36px}.intro{margin-bottom:
     <div>
       <div class="rig-stage"><canvas id="rigCanvas" width="900" height="430"></canvas></div>
       <div class="rig-controls">
+        <button class="btn light" id="flipHorizontal">↔ Flip horizontal</button>
+        <button class="btn light" id="flipVertical">↕ Flip vertical</button>
         <button class="btn light" id="resetRig">Reset skeleton</button>
         <button class="btn light" id="addRigJoint">Add joint</button>
         <button class="btn primary" id="playRig">▶ Preview bend</button>
@@ -165,7 +167,7 @@ paintPad();update();
 (()=> {
  const $=id=>document.getElementById(id), cv=$('rigCanvas'), g=cv.getContext('2d');
  const owner='zacharyceiley-jpg', repo='deluxe-slither', branch='main';
- let files=[], img=null, imagePath='', joints=[], selected=0, dragging=-1, playing=false, raf=0, phase=0;
+ let files=[], img=null, imagePath='', joints=[], selected=0, dragging=-1, playing=false, raf=0, phase=0, flipH=false, flipV=false;
  const raw=path=>'https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+branch+'/'+path.split('/').map(encodeURIComponent).join('/');
  function defaultJoints(){return Array.from({length:7},(_,i)=>({x:145+i*100,y:215}));}
  function drawBackground(){g.fillStyle='#080f1c';g.fillRect(0,0,cv.width,cv.height);g.strokeStyle='#1b2b42';g.lineWidth=1;for(let x=0;x<cv.width;x+=30){g.beginPath();g.moveTo(x,0);g.lineTo(x,cv.height);g.stroke()}for(let y=0;y<cv.height;y+=30){g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke()}}
@@ -180,8 +182,8 @@ paintPad();update();
        const moving=joints.map((p,i)=>({x:p.x,y:p.y+Math.sin(phase+i*.65)*Math.min(22,8+i*2)}));
        drawBentImage(img,moving);
      } else {
-       // Initial placement uses the image's original proportions and a straight spine.
-       g.drawImage(img,left,top,dw,dh);
+       // Flip around the image centre, preserving its position and size.
+       g.save();g.translate(left+dw/2,top+dh/2);g.scale(flipH?-1:1,flipV?-1:1);g.drawImage(img,-dw/2,-dh/2,dw,dh);g.restore();
      }
    } else {
      g.fillStyle='#8fa2bf';g.font='bold 19px system-ui';g.textAlign='center';g.fillText('Choose a repository image to begin',450,205);
@@ -202,7 +204,7 @@ paintPad();update();
      const next=pointAt(Math.min(1,t+strip/iw),pts),prev=pointAt(Math.max(0,t-strip/iw),pts);
      const length=Math.max(1,Math.hypot(next.x-prev.x,next.y-prev.y)/2);
      const thickness=ih*imageScale;
-     g.save();g.translate(p.x,p.y);g.rotate(ang);
+     g.save();g.translate(p.x,p.y);g.rotate(ang);g.scale(flipH?-1:1,flipV?-1:1);
      g.drawImage(source,sx,0,Math.min(strip,iw-sx),ih,-length/2,-thickness/2,length,thickness);
      g.restore();
    }
@@ -238,11 +240,13 @@ paintPad();update();
  const stop=()=>{dragging=-1};cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
  $('repoImageList').onchange=()=>{if($('repoImageList').value){$('repoImagePath').value=$('repoImageList').value;loadPath($('repoImageList').value)}};
  $('loadRepoImage').onclick=()=>loadPath($('repoImagePath').value.trim().replace(/^\/+/,''));$('refreshRepoImages').onclick=loadTree;
+ $('flipHorizontal').onclick=()=>{flipH=!flipH;$('flipHorizontal').textContent=flipH?'↔ Horizontal: flipped':'↔ Flip horizontal';render(false)};
+ $('flipVertical').onclick=()=>{flipV=!flipV;$('flipVertical').textContent=flipV?'↕ Vertical: flipped':'↕ Flip vertical';render(false)};
  $('resetRig').onclick=reset;$('addRigJoint').onclick=()=>{if(joints.length>=18)return;const a=joints[Math.max(0,selected)],b=joints[Math.min(joints.length-1,selected+1)];joints.splice(selected+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2});selected++;updateJointButtons();render(false)};
  $('showRigBones').onchange=()=>render(false);
  function tick(){if(!playing)return;phase+=.045;render(true);raf=requestAnimationFrame(tick)}
  $('playRig').onclick=()=>{if(!img){$('rigImageStatus').textContent='Load a repository image first.';return}playing=!playing;$('playRig').textContent=playing?'■ Stop preview':'▶ Preview bend';if(playing){phase=0;tick()}else{cancelAnimationFrame(raf);render(false)}};
- $('exportRig').onclick=()=>{const rig={name:imagePath.split('/').slice(-2,-1)[0]||'image-snake',imagePath,imageUrl:raw(imagePath),rigType:'spine-strip-deformation',joints:joints.map(p=>({x:+(p.x/cv.width).toFixed(5),y:+(p.y/cv.height).toFixed(5)})),animation:{type:'follow-game-body',loop:$('rigLoop').checked,amplitude:.055,speed:1}};$('rigOutput').value=JSON.stringify(rig,null,2);try{localStorage.setItem('ds_image_snake_rig',JSON.stringify(rig));$('rigImageStatus').textContent='Rig saved to this browser. It will be used for your player snake on this site.'}catch(e){$('rigImageStatus').textContent='Could not save rig in this browser.'}};
+ $('exportRig').onclick=()=>{const rig={name:imagePath.split('/').slice(-2,-1)[0]||'image-snake',imagePath,imageUrl:raw(imagePath),rigType:'spine-strip-deformation',flipHorizontal:flipH,flipVertical:flipV,joints:joints.map(p=>({x:+(p.x/cv.width).toFixed(5),y:+(p.y/cv.height).toFixed(5)})),animation:{type:'follow-game-body',loop:$('rigLoop').checked,amplitude:.055,speed:1}};$('rigOutput').value=JSON.stringify(rig,null,2);try{localStorage.setItem('ds_image_snake_rig',JSON.stringify(rig));$('rigImageStatus').textContent='Rig saved to this browser. It will be used for your player snake on this site.'}catch(e){$('rigImageStatus').textContent='Could not save rig in this browser.'}};
  reset();loadTree();
 })();
 </script>
