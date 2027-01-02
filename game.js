@@ -31,10 +31,20 @@ function previewLoop(t){pctx.clearRect(0,0,pw,ph);previewSnakes.forEach((s,i)=>{
 const arenaBackdrop=new Image();arenaBackdrop.crossOrigin='anonymous';let arenaBackdropReady=false;arenaBackdrop.onload=()=>{arenaBackdropReady=true};arenaBackdrop.onerror=()=>{arenaBackdropReady=false;console.warn('Arena background failed to load:',arenaBackdrop.src)};arenaBackdrop.src='https://raw.githubusercontent.com/zacharyceiley-jpg/deluxe-slither/main/snakebackdrop.png';
 const canvas=$('game'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1,active=false,paused=false,dead=false,revivesLeft=4,last=0,arenaMode=false,targetArenaBots=19,mouse={x:innerWidth*.7,y:innerHeight*.5},orbs=[],snakes=[],cameraX=0,cameraY=0;const cameraZoom=1.28;const world={w:4600,h:3400,lava:145};
 const rand=(a,b)=>a+Math.random()*(b-a),norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
-let imageSnakeRig=null,imageSnakeSprite=null,imageSnakeReady=false;
+let imageSnakeRig=null,imageSnakeSprite=null,imageSnakeReady=false,imageSnakeOriented=null;
 try{imageSnakeRig=JSON.parse(localStorage.getItem('ds_image_snake_rig')||'null');if(imageSnakeRig?.imagePath){imageSnakeSprite=new Image();imageSnakeSprite.crossOrigin='anonymous';imageSnakeSprite.onload=()=>{imageSnakeReady=true};imageSnakeSprite.onerror=()=>{imageSnakeReady=false;console.warn('Custom image snake failed to load')};imageSnakeSprite.src=imageSnakeRig.imageUrl||('https://raw.githubusercontent.com/zacharyceiley-jpg/deluxe-slither/main/'+imageSnakeRig.imagePath.split('/').map(encodeURIComponent).join('/'));}}catch(e){console.warn('Image snake rig could not be loaded',e)}
+function getOrientedImageSnakeSprite(){
+ if(!imageSnakeReady||!imageSnakeSprite)return null;
+ if(imageSnakeOriented)return imageSnakeOriented;
+ const turn=((Number(imageSnakeRig?.rotationDegrees)||0)%360+360)%360;
+ if(!turn){imageSnakeOriented=imageSnakeSprite;return imageSnakeOriented}
+ const c=document.createElement('canvas'),sw=imageSnakeSprite.naturalWidth,sh=imageSnakeSprite.naturalHeight;
+ c.width=(turn===90||turn===270)?sh:sw;c.height=(turn===90||turn===270)?sw:sh;
+ const cg=c.getContext('2d');cg.translate(c.width/2,c.height/2);cg.rotate(turn*Math.PI/180);cg.drawImage(imageSnakeSprite,-sw/2,-sh/2);
+ imageSnakeOriented=c;return c;
+}
 function drawRiggedImageSnake(s){
- const im=imageSnakeSprite;if(!imageSnakeReady||!im||s.body.length<2)return false;
+ const im=getOrientedImageSnakeSprite();if(!im||s.body.length<2)return false;
  const pts=s.body,iw=im.naturalWidth,ih=im.naturalHeight,vertical=ih>=iw,strip=3;
  const total=vertical?ih:iw,thickness=(vertical?iw:ih)*.62;
  // The image's long axis follows the body. Keep its original slice size; growth
